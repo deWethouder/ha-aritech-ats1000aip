@@ -1,51 +1,53 @@
-# Aritech ATS1000A-IP voor Home Assistant
+# Aritech ATS1000A-IP for Home Assistant
+
+**English** · [Nederlands](README.nl.md)
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg?owner=deWethouder&repository=ha-aritech-ats1000aip&category=integration)](https://my.home-assistant.io/redirect/hacs_repository/?owner=deWethouder&repository=ha-aritech-ats1000aip&category=integration)
 
-Deze integratie verbindt Home Assistant rechtstreeks via TCP met een Aritech Advisor Advanced ATS1000A-IP. De integratie draait volledig in Python.
+Connect Home Assistant directly to an Aritech Advisor Advanced ATS1000A-IP over TCP. The integration runs entirely in Python.
 
-De protocolwiki beschrijft de ATS-IP-sessie, de gebieds- en zonebits, het bevestigen van alarmopdrachten en de SIA+-ontvanger. [Lees de protocolwiki](https://github.com/deWethouder/ha-aritech-ats1000aip/wiki).
+The [protocol wiki](https://github.com/deWethouder/ha-aritech-ats1000aip/wiki) covers ATS-IP sessions, area and zone status bits, alarm command confirmation and the SIA+ receiver.
 
-## Installatie
+## Installation
 
-Gebruik **Open in HACS** om de integratie als aangepaste repository te openen. Installeer de integratie in HACS, herstart Home Assistant en ga hieronder verder vanaf stap 2. Het groene integratie-icoon verschijnt in Home Assistant vanaf versie 2026.3.
+For HACS, click **Open in HACS** above to add the custom repository. Install the integration, restart Home Assistant and continue at step 2. The green integration icon appears in Home Assistant 2026.3 and later.
 
-1. Kopieer `custom_components/aritech_ats1000aip` naar `custom_components` in je Home Assistant-configuratiemap en herstart Home Assistant.
-2. Ga naar **Instellingen → Apparaten en diensten → Integratie toevoegen** en kies **Aritech ATS1000A-IP**.
-3. Vul het IP-adres en de TCP-poort van je centrale in. De standaardpoort is **32000**. De integratie controleert dat adres en toont het model en de firmware voordat je de sleutel invoert.
-4. Vul de 24-cijferige encryptiesleutel en de viercijferige PIN van de centrale in. Wil je zones volgen, gebruik dan een paneelaccount met leesrechten en vink **Deze PIN bewaren voor zonemonitoring** aan. Zonder vinkje gebruikt Home Assistant de ingevoerde PIN eenmalig om de bedienbare gebieden te vinden.
-5. In de laatste stap kun je de **PAC voor SIA+ (OH)** inschakelen. De voorgestelde TCP-poort is **12301** en het SIA-account is **123456**. Neem de waarden en het testinterval van je centrale over. Laat de ontvanger uitgeschakeld als je deze later wilt instellen.
+1. For manual installation, copy `custom_components/aritech_ats1000aip` into `custom_components` in your Home Assistant configuration directory and restart Home Assistant.
+2. Go to **Settings → Devices & services → Add integration** and select **Aritech ATS1000A-IP**.
+3. Enter the panel IP address and TCP port (default **32000**). The integration checks that address and displays the model and firmware before requesting the key.
+4. Enter the 24-digit encryption key and four-digit panel PIN. For zone monitoring, use a panel account with read access and select the option to save this PIN for monitoring. Otherwise Home Assistant uses the PIN once to discover which areas you can control.
+5. Optionally enable the **SIA+ receiver (OH)**. The suggested TCP port is **12301** and the suggested SIA account is **123456**. Match the panel’s values and test interval. Leave the receiver disabled to set it up later.
 
-Home Assistant bewaart de sleutel en, als je daarvoor kiest, de aparte PIN voor zonemonitoring in de integratieconfiguratie. Je bedienings-PIN wordt alleen gebruikt voor de aanmelding op dat moment. Een standaardsleutel of standaard-PIN geeft een waarschuwing bij **Instellingen → Systeem → Reparaties**. Er worden geen adressen op het netwerk gescand en er worden geen pincodes automatisch geraden.
+Home Assistant stores the key and, if requested, a separate monitoring PIN in the integration configuration. The control PIN is used only for the current login. A default key or PIN triggers a warning under **Settings → System → Repairs**. The integration never scans network addresses or guesses PINs.
 
-Gebruik bij een bestaande installatie **Configureren → Zonemonitoring** om de lees-PIN te wijzigen of te verwijderen. De integratie gebruikt het al ingestelde adres en de sleutel. Onder **Herconfigureren** staat de huidige encryptiesleutel ingevuld. Home Assistant verbreekt de bestaande sessie met de centrale en pauzeert de zonepeiling zolang je deze instellingen wijzigt.
+For an existing installation, use **Configure → Zone monitoring** to change or remove the read PIN. The integration reuses the configured address and key. **Reconfigure** displays the current encryption key. While you edit these settings, Home Assistant closes the existing panel session and pauses zone polling.
 
-## Bediening
+## Operation
 
-- Elk bedienbaar gebied krijgt een standaard `alarm_control_panel`-entiteit. **Afwezig** is volledig inschakelen, **Thuis** is deelschakeling 1 en **Nacht** is deelschakeling 2. Voer bij iedere inschakeling en uitschakeling je bedienings-PIN in. De centrale controleert de bevoegdheid telkens opnieuw.
-- Met een opgeslagen lees-PIN krijgt iedere zone die dat account kan uitlezen een binaire sensor met de activatiestatus en, als de centrale die gegevens vrijgeeft, de gekoppelde gebiedsnummers. Home Assistant vraagt de zonestatus iedere seconde op via één gedeelde meetsessie. Zonder opgeslagen lees-PIN levert de integratie geen zonesensoren. De optionele PAC-sensoren werken onafhankelijk daarvan.
-- Bewegingssensoren blijven actief tot 30 seconden na de laatst gemeten beweging. Elke nieuwe meting met beweging verlengt die tijd. Dit geldt ook als je in Home Assistant zelf de apparaatklasse Beweging hebt ingesteld. Andere zones geven de actuele stand door.
-- Home Assistant bepaalt de apparaatklasse van een zonesensor aan de hand van het zonetype op de centrale. Als dat ontbreekt of een algemene functie aangeeft, kan een duidelijke zonenaam zoals `Voordeur`, `PIR hal`, `Brand keuken` of `Paniek 1` het juiste icoon opleveren. Zones zonder eenduidige klasse blijven gewone binaire sensoren. Als het zonetype is uitgelezen, staat de centrale-code in het attribuut `ats_zone_type`.
-- Zonder lees-PIN kan de gebiedsstatus na een herstart of verbroken verbinding **Onbekend** zijn totdat de centrale opnieuw is uitgelezen of een PAC-melding binnenkomt.
-- Bij elke alarmactie leest de integratie na het aanmelden de actuele gebiedsnamen. Een naamswijziging op de centrale wordt ook in HA zichtbaar. De entiteits-ID blijft gelijk en een eigen weergavenaam in HA heeft voorrang.
-- Na de actie leest HA de stand terug. Bij een tijdelijke verbindingsfout vóór het versturen probeert HA de aanmelding één keer opnieuw. Bij een fout verschijnt een melding met de gebiedsnaam. Die verdwijnt na de volgende bevestigde actie voor dat gebied. Een verstuurde alarmopdracht wordt alleen op verzoek van de bediener opnieuw verstuurd.
-- Als de centrale inschakelen blokkeert, vermeldt Home Assistant de reden en waar mogelijk de naam van de betrokken zone of het apparaat. Bij een bevestigde uitschakelopdracht met een nog ongewijzigde status leest Home Assistant de gebiedsstatus kort opnieuw uit.
+- Each controllable area gets an `alarm_control_panel` entity. **Away** means full arm, **Home** means part arm 1 and **Night** means part arm 2. Enter your control PIN each time you arm or disarm. The panel checks permissions every time.
+- With a saved read PIN, each accessible zone gets a binary sensor showing activation and, where available, assigned area numbers. One shared session polls zones every second. Without a saved read PIN, there are no zone sensors. The optional SIA+ receiver works independently.
+- Motion sensors remain active for 30 seconds after the last detected movement. Each new detection extends the timer. This also applies if you set the Motion device class yourself. Other zones report their current state.
+- The panel’s zone type determines the device class. If missing or generic, a clear name such as `Voordeur`, `PIR hal`, `Brand keuken` or `Paniek 1` may determine the icon. Ambiguous zones remain generic binary sensors. The `ats_zone_type` attribute holds the panel code when available.
+- Without a read PIN, an area may show **Unknown** after a restart or disconnection until a direct reading or receiver report arrives.
+- After login, each alarm action refreshes area names. Entity IDs remain stable and custom Home Assistant names take precedence.
+- Home Assistant reads back the state after each action. If a temporary connection error occurs before transmission, it retries login once. A failure notification names the area and clears after the next confirmed action for that area. Only an explicit user request resends a transmitted command.
+- If the panel blocks arming, Home Assistant shows the reason and, where possible, the zone or device name. If the panel acknowledges disarming but the status has yet to change, Home Assistant briefly polls the area again.
 
-Dan gelden ook de bestaande firmwarebeperkingen en paneelrechten. Gebruik bij voorkeur een normale paneelgebruiker die voor de gewenste gebieden bevoegd is. Bewaar inloggegevens buiten de repository.
+Firmware restrictions and panel permissions still apply. Use a regular panel account authorised for the required areas. Keep credentials outside the repository.
 
-Op de apparaatpagina toont **Diagnostiek** de **Directe paneelverbinding**. Met een opgeslagen lees-PIN volgt deze de monitorsessie. Zonder lees-PIN staat de verbinding op **Op aanvraag** totdat er een bedieningssessie actief is.
+On the device page, **Diagnostics → Direct panel connection** tracks the monitoring session when a read PIN is stored. Otherwise it shows **On demand** until a control session is active.
 
-### Onderhoud vanuit een andere app
+### Maintenance from another app
 
-Zet op de Aritech-apparaatpagina onder **Configuratie** de schakelaar **Installateurstoegang** aan voordat je in de webapp of TITAN aanmeldt als installateur. Home Assistant geeft de directe paneelverbinding vrij. Directe zone-uitlezing en alarmbediening vanuit Home Assistant pauzeren. De ingestelde PAC/SIA+-ontvanger blijft bereikbaar.
+Before signing in as an installer through the web app or TITAN, enable **Installer access** under **Configuration** on the Aritech device page. Home Assistant releases the direct connection and pauses zone reads and alarm control. The configured SIA+ receiver stays available.
 
-Meld je na het onderhoud af bij de andere app en zet **Installateurstoegang** uit. De integratie hervat de directe zone-uitlezing ook automatisch na 30 minuten. Is de centrale dan nog bezet, dan probeert de integratie het na een wachttijd opnieuw.
+After maintenance, sign out of the other app and disable **Installer access**. Direct zone polling also resumes automatically after 30 minutes. If the panel is still busy, the integration waits and tries again.
 
-Met een lees-PIN toont **Laatste volledige zone-uitlezing** ook wanneer alle ingestelde zones voor het laatst met succes zijn gecontroleerd. De weergave wordt tijdens normale polling ongeveer elke minuut bijgewerkt. Bij een verbroken verbinding blijft de laatste geslaagde uitlezing zichtbaar. Als PAC is ingesteld, staan de **PAC laatste online-test** en **PAC online** op dezelfde apparaatpagina.
+With a read PIN, **Last complete zone read** shows the last successful check of all configured zones. It refreshes roughly once a minute during normal polling and retains the last success after a disconnection. If configured, the receiver’s last online test and online status appear on the same page.
 
-## Wijzigingen volgen
+## Updates
 
-Per versie staan de wijzigingen in [GitHub Releases](https://github.com/deWethouder/ha-aritech-ats1000aip/releases). HACS biedt de gepubliceerde versies aan. De werkwijze voor testen en publiceren staat in [AGENTS.md](AGENTS.md).
+See [GitHub Releases](https://github.com/deWethouder/ha-aritech-ats1000aip/releases) for version history. HACS offers published versions. [AGENTS.md](AGENTS.md) describes testing and publishing.
 
 ## Tests
 
@@ -53,18 +55,18 @@ Per versie staan de wijzigingen in [GitHub Releases](https://github.com/deWethou
 python3 -m unittest discover -s tests -v
 ```
 
-De protocoltests verbinden alleen met een lokale testcentrale en sturen geen opdrachten naar een echte centrale.
+Protocol tests use a local mock panel and send no commands to a real panel.
 
-## PAC voor SIA+
+## SIA+ receiver (PAC)
 
-Via **Configureren → PAC voor SIA+ (OH)** kun je een eigen PAC voor het Osborne-Hoffman-protocol (OH over TCP) inschakelen. Vul dezelfde poort, hetzelfde SIA-account en hetzelfde testinterval in als op de centrale. De ontvanger accepteert verbindingen van het ingestelde paneeladres. Bij migratie moet de vorige ontvanger op die poort eerst uitgeschakeld zijn. Een bestaande OH-configuratie kan de formulierwaarden leveren. De PAC werkt ook als de bedieningssessie met de PIN is gesloten.
+Under **Configure**, enable the local Osborne-Hoffman receiver (OH over TCP). Match the port, SIA account and test interval on the panel. The receiver accepts connections from the configured panel address. When migrating, first disable the previous receiver on that port. An existing OH configuration can supply the form values. The receiver runs independently of the PIN session.
 
-- Op de apparaatpagina toont **Gebeurtenissen (Events)** de laatste SIA-melding en per gebied de laatste schakelmelding. Open de gebeurtenis voor de SIA-code, omschrijving en het gebied. Elke nieuwe melding telt mee, ook als dezelfde code opnieuw binnenkomt. Online-tests verschijnen alleen onder **Diagnostiek**.
-- De fysieke zones staan onder **Sensoren**. De PAC-verbinding, online-test en actuele PAC-statussen voor netspanning, rook en water staan onder **Diagnostiek**. Bestaande tekstsensoren voor de laatste melding en schakelmelding blijven daar beschikbaar met hun bestaande entiteits-ID. Bij nieuwe installaties zijn die tekstsensoren standaard uitgeschakeld.
-- **PAC online** en **PAC laatste online-test** volgen de ontvangen RP-testmeldingen. Na het ingestelde interval plus 30 seconden zonder test wordt de verbinding als offline getoond.
-- **PAC laatste melding** toont de gebeurteniscode, omschrijving en de namen die de centrale in SIA+ meestuurt. De periodieke test laat deze melding staan. Per gebied toont **PAC schakelmelding** het laatst gemelde in- of uitschakelen met tijd en namen. Op de alarm-entiteit staan de gegevens ook als attributen.
-- Meldingen met gebiedsnummer blijven bij dat gebied. Voor berichten zonder gebiedsnummer kun je één gebied aanwijzen. Kies **Geen gebied** om die berichten alleen als algemene PAC-melding te bewaren. Bij één beschikbaar gebied is dat gebied alvast geselecteerd. Een gebruikersnummer in de berichttekst is geen gebiedsnummer.
-- Rechtstreekse statusuitlezing heeft voorrang. Zonder bedieningssessie kan een expliciete PAC-melding de stand bijwerken zolang de testverbinding online is. Een algemene deelschakelmelding verschijnt als **Deels ingeschakeld** bij de PAC. Zij bepaalt niet of op de centrale stand Thuis of Nacht is gebruikt.
-- De ontvanger publiceert geaccepteerde meldingen ook op de bestaande HA-gebeurtenis `sia_event_<poort>_<account>`. Netspanning, rook en water krijgen aparte binaire sensoren. Een PAC-schakelmelding kan ook door bediening op het paneel zelf zijn veroorzaakt.
+- **Events** shows the latest SIA report and the latest arm or disarm report per area. Open an event to see its code, description and area. Repeated codes count as new events. Online tests appear only in **Diagnostics**.
+- **Sensors** lists physical zones. **Diagnostics** shows the receiver connection, online test, mains power, smoke and water states. Existing text sensors for the latest report and arm state keep their entity IDs. New installations disable these text sensors by default.
+- RP test reports update the online status and last test time. The receiver goes offline after the configured interval plus 30 seconds without a test.
+- The latest report includes the event code, description and names supplied by SIA+. Periodic tests leave it intact. Each area’s latest arm or disarm report includes the time and names. The alarm entity also exposes these details as attributes.
+- Reports with an area number stay with that area. Choose a fallback area for unnumbered reports or select **No area** to keep them as general reports. A single available area is preselected. User numbers in message text are separate from area numbers.
+- Direct readings take priority. Without a control session, an explicit report can update state while the test connection is online. A generic **Partially armed** report cannot distinguish Home from Night.
+- Accepted reports also appear on the existing Home Assistant event `sia_event_<port>_<account>`. Mains power, smoke and water have separate binary sensors. Arm and disarm reports can originate from the physical panel.
 
-De OH-ontvanger gebruikt de MIT-gelicentieerde ontvangercode van [voskuh/pysiaalarm](https://github.com/voskuh/pysiaalarm/tree/62c691faebd796f12e37efd1355c7d83861dc262). De licentie staat bij de meegeleverde broncode in `_pysia/LICENSE.txt`.
+The OH receiver uses MIT-licensed code from [voskuh/pysiaalarm](https://github.com/voskuh/pysiaalarm/tree/62c691faebd796f12e37efd1355c7d83861dc262). The bundled source includes the licence in `_pysia/LICENSE.txt`.
