@@ -1,3 +1,16 @@
+# Home Assistant integration workflow
+
+**English** · [Nederlands](#nederlands)
+
+Use [GitHub Releases](https://github.com/RPJacobs/ha-aritech-ats1000aip/releases) as the changelog. After local tests, publish functional changes through GitHub and let HACS install the released version.
+
+1. Work in this repository. Run `python3 -m unittest discover -s tests -v`. Use the Home Assistant runtime for tests that require it. Record skipped tests and disclose any temporary tests on a running installation.
+2. For a functional release, update `custom_components/aritech_ats1000aip/manifest.json`. Test the version intended for publication. Commit and push with a matching `v` tag. Use the existing GitHub Actions workflow via `publish/<tag>` to publish a stable release with brief release notes. Documentation changes can go directly to GitHub without a new HACS version.
+3. Verify that the stable release exists on GitHub and the tag points to the tested commit. If installing in Home Assistant, check the version actually running. A GitHub release makes the update available in HACS.
+4. Report the locally tested version or commit, the published GitHub release and the active Home Assistant version to the extent verified. Identify any remaining step. Mention temporary local installations while they differ from the release. If publication is delayed, record the tested commit and pending publication step in the associated GitHub issue or pull request.
+
+## Nederlands
+
 # Werkwijze voor de HA-integratie
 
 Gebruik [GitHub Releases](https://github.com/RPJacobs/ha-aritech-ats1000aip/releases) als wijzigingslogboek. Publiceer functionele wijzigingen na de lokale tests via GitHub en laat HACS de uitgebrachte versie installeren.
